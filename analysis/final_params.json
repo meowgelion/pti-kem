@@ -1,0 +1,173 @@
+{
+ "pti-128": {
+  "n": 576,
+  "m": 63,
+  "d": 144,
+  "r": 118,
+  "q": 31,
+  "lam": 128,
+  "security": 129.9300707056888,
+  "fail_log2": -133.76330038044563,
+  "ct": 103500,
+  "pk": 405437,
+  "ok": true,
+  "checks": {
+   "r even, 0 < r < d": true,
+   "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
+   "no generic TI subspace of dim r+1": true,
+   "planted V unique (d >= 3 log2 n)": true,
+   "m <= n - d (rank-defect)": true,
+   "decaps system overdetermined": true
+  },
+  "attacks": {
+   "support_minors": [
+    129.9,
+    {
+     "lv": 1,
+     "b": 5,
+     "nprime": 124
+    }
+   ],
+   "pfaffian": [
+    238.3,
+    {
+     "lv": 0
+    }
+   ],
+   "kernel": [
+    572.5,
+    {
+     "u": 9
+    }
+   ],
+   "enumerate_s": [
+    324.1,
+    {}
+   ],
+   "ti_recovery": [
+    8454.6,
+    {}
+   ],
+   "wedge": [
+    508.2,
+    {
+     "dprime": 56
+    }
+   ]
+  }
+ },
+ "pti-192": {
+  "n": 976,
+  "m": 99,
+  "d": 244,
+  "r": 206,
+  "q": 31,
+  "lam": 192,
+  "security": 194.45359685821558,
+  "fail_log2": -193.21365610508812,
+  "ct": 297375,
+  "pk": 1834379,
+  "ok": true,
+  "checks": {
+   "r even, 0 < r < d": true,
+   "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
+   "no generic TI subspace of dim r+1": true,
+   "planted V unique (d >= 3 log2 n)": true,
+   "m <= n - d (rank-defect)": true,
+   "decaps system overdetermined": true
+  },
+  "attacks": {
+   "support_minors": [
+    194.5,
+    {
+     "lv": 0,
+     "b": 8,
+     "nprime": 215
+    }
+   ],
+   "pfaffian": [
+    397.5,
+    {
+     "lv": 0
+    }
+   ],
+   "kernel": [
+    1010.7,
+    {
+     "u": 9
+    }
+   ],
+   "enumerate_s": [
+    503.7,
+    {}
+   ],
+   "ti_recovery": [
+    15308.5,
+    {}
+   ],
+   "wedge": [
+    727.6,
+    {
+     "dprime": 75
+    }
+   ]
+  }
+ },
+ "pti-256": {
+  "n": 1440,
+  "m": 138,
+  "d": 360,
+  "r": 308,
+  "q": 31,
+  "lam": 256,
+  "security": 256.18413599465964,
+  "fail_log2": -262.5724044505044,
+  "ct": 647550,
+  "pk": 5573507,
+  "ok": true,
+  "checks": {
+   "r even, 0 < r < d": true,
+   "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
+   "no generic TI subspace of dim r+1": true,
+   "planted V unique (d >= 3 log2 n)": true,
+   "m <= n - d (rank-defect)": true,
+   "decaps system overdetermined": true
+  },
+  "attacks": {
+   "support_minors": [
+    256.2,
+    {
+     "lv": 0,
+     "b": 11,
+     "nprime": 319
+    }
+   ],
+   "pfaffian": [
+    575.7,
+    {
+     "lv": 0
+    }
+   ],
+   "kernel": [
+    1512.8,
+    {
+     "u": 10
+    }
+   ],
+   "enumerate_s": [
+    697.9,
+    {}
+   ],
+   "ti_recovery": [
+    23692.7,
+    {}
+   ],
+   "wedge": [
+    945.7,
+    {
+     "dprime": 93
+    }
+   ]
+  }
+ }
+}
