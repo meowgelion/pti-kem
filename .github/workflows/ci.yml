@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: python tests, known-answer vectors, attacks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install numpy pytest
+      - name: unit tests at every security level
+        working-directory: python
+        run: pytest -q
+      - name: known-answer vectors match
+        working-directory: python
+        run: |
+          { for s in pti-toy pti-failtest; do python pti.py kat "$s" 8; done; python pti.py kat pti-128 2; } > /tmp/kat.txt
+          diff ../kat/kat.txt /tmp/kat.txt
+      - name: parameters match the attack analysis
+        working-directory: python
+        run: |
+          python - <<'PY'
+          import json, pti
+          table = json.load(open("../analysis/final_params.json"))
+          for name, row in table.items():
+              P = pti.PARAMS[name]
+              assert (P.q, P.n, P.m, P.d, P.r) == (row["q"], row["n"], row["m"], row["d"], row["r"]), name
+              assert row["ok"] and row["security"] >= row["lam"], name
+              print(name, "security", round(row["security"], 1), "bits")
+          PY
+      - name: attacks on toy instances behave as modeled
+        working-directory: analysis
+        run: |
+          python attacks.py | tee /tmp/attacks.txt
+          test "$(grep -c 'recovered: True' /tmp/attacks.txt)" -eq 4
+          ! grep -q "alternating > generic" /tmp/attacks.txt
+
+  lean:
+    name: lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: axiom audit (no sorry)
+        working-directory: lean
+        run: |
+          lake env lean pti_proofs/axioms.lean | tee /tmp/axioms.txt
+          test "$(grep -c 'depends on axioms' /tmp/axioms.txt)" -eq 12
+          ! grep -q sorryAx /tmp/axioms.txt
