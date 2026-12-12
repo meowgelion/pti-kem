@@ -40,8 +40,8 @@ jobs:
           for name, row in table.items():
               P = pti.PARAMS[name]
               assert (P.q, P.n, P.m, P.d, P.r) == (row["q"], row["n"], row["m"], row["d"], row["r"]), name
-              assert row["ok"] and row["security"] >= row["lam"], name
-              print(name, "security", round(row["security"], 1), "bits")
+              assert row["ok"] and row["security"] >= row["lam"] and row["security_quantum"] >= row["lam"], name
+              print(name, "classical", row["security"], "quantum", row["security_quantum"], "bits")
           PY
       - name: attacks on toy instances behave as modeled
         working-directory: analysis
@@ -49,6 +49,14 @@ jobs:
           python attacks.py | tee /tmp/attacks.txt
           test "$(grep -c 'recovered: True' /tmp/attacks.txt)" -eq 4
           ! grep -q "alternating > generic" /tmp/attacks.txt
+      - name: support-minors scaling and alternating-structure experiments
+        working-directory: analysis
+        run: |
+          python sm_scaling.py | tee /tmp/scaling.txt
+          test "$(grep -c 'recovered: True' /tmp/scaling.txt)" -eq 8
+          python sm_b2.py | tee /tmp/b2.txt
+          python sm_b3.py | tee /tmp/b3.txt
+          ! grep -q "> GENERIC" /tmp/b2.txt /tmp/b3.txt
 
   lean:
     name: lean proofs

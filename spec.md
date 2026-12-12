@@ -12,11 +12,11 @@ Research code. Not for protecting real data.
 |---|---|---|---|---|---|---|---|---|---|
 | pti-toy (insecure) | 31 | 40 | 8 | 10 | 4 | 30 | 257 B | 488 B | 2^-34 |
 | pti-failtest (insecure) | 5 | 24 | 5 | 6 | 4 | 18 | | | about 2^-7 |
-| pti-128 | 31 | 576 | 63 | 144 | 118 | 432 | 405,437 B | 103,500 B | 2^-134 |
-| pti-192 | 31 | 976 | 99 | 244 | 206 | 732 | 1,834,379 B | 297,375 B | 2^-193 |
-| pti-256 | 31 | 1440 | 138 | 360 | 308 | 1080 | 5,573,507 B | 647,550 B | 2^-263 |
+| pti-128 | 31 | 496 | 56 | 142 | 116 | 354 | 350,417 B | 76,725 B | 2^-133.8 |
+| pti-192 | 31 | 872 | 90 | 250 | 212 | 622 | 1,750,814 B | 237,348 B | 2^-193.2 |
+| pti-256 | 31 | 1248 | 122 | 357 | 306 | 891 | 4,845,415 B | 486,330 B | 2^-257.6 |
 
-For the three named sets, `m = ⌈n / log₂ n⌉` and `d = ⌈n / 4⌉`. The error rank `r` is even, because alternating matrices always have even rank. The secret key is 32 bytes. Attack costs for each set are in `analysis/final_params.json`.
+For the three named sets, `m = ⌈n / log₂ n⌉` and `d = ⌈n / 3.5⌉`. The error rank `r` is even, because alternating matrices always have even rank. The secret key is 32 bytes. Attack costs for each set are in `analysis/final_params.json`, and the analysis behind them is in `analysis/cryptanalysis.md`.
 
 ## 2. Building blocks
 

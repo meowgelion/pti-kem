@@ -23,7 +23,8 @@ def test_parameters_are_in_lqtz_regime():
     for name in ["pti-128", "pti-192", "pti-256"]:
         P = PARAMS[name]
         assert P.m == math.ceil(P.n / math.log2(P.n))      # m = ceil(n / log n)
-        assert P.d == math.ceil(P.n / 4)                    # d = ceil(n / C), C = 4 >= 3
+        assert P.d == math.ceil(P.n / 3.5)                  # d = ceil(n / C), C = 3.5 >= 3
+        assert 3 * P.d < P.n                                # below the n/3 attack threshold
         assert P.r % 2 == 0 and P.r < P.d
 
 
@@ -104,3 +105,52 @@ def test_failure_bounds_of_named_sets():
         P = PARAMS[name]
         lam = {"pti-128": 128, "pti-192": 192, "pti-256": 256}[name]
         assert -(P.d - P.r + 1) * math.log2(P.q) <= -lam
+
+
+def _reject_key(sk, ct):
+    return pti.H(b"PTI-reject", sk.z, pti.H(ct))
+
+
+def _ct_from(P, C):
+    return pti.pack(C[pti.sup(P.n)] % P.q, P.bits)
+
+
+def _alt_rank(P, rank_, seed):
+    X = pti.Xof(P.q, seed, b"X").take(P.n * rank_).reshape(P.n, rank_)
+    return mm(mm(X, pti.symplectic(rank_) % P.q, P.q), X.T, P.q)
+
+
+@pytest.mark.parametrize("name", ["pti-toy", "pti-128"])
+def test_edge_case_ciphertexts_are_rejected(name):
+    P = PARAMS[name]
+    pk, sk = pti.keygen(P)
+    T = P.n * (P.n - 1) // 2
+    s = pti.Xof(P.q, b"e" * 32, b"s").take(P.m)
+    base = pti.from_sup(s.astype(np.int64) @ pk.Asup.astype(np.int64) % P.q, P.n)
+    cases = {
+        "zero": np.zeros((P.n, P.n), np.int64),
+        "no error": base,
+        "error rank r-2": base + _alt_rank(P, P.r - 2, b"a" * 32),
+        "error rank r+2": base + _alt_rank(P, P.r + 2, b"b" * 32),
+    }
+    for label, C in cases.items():
+        ct = _ct_from(P, C % P.q)
+        assert len(ct) == P.ct_bytes
+        assert pti.decaps(sk, ct) == _reject_key(sk, ct), label
+
+
+def test_decaps_deterministic_and_encaps_randomized():
+    P = PARAMS["pti-toy"]
+    pk, sk = pti.keygen(P)
+    ct1, K1 = pti.encaps(pk)
+    ct2, K2 = pti.encaps(pk)
+    assert ct1 != ct2 and K1 != K2
+    assert pti.decaps(sk, ct1) == pti.decaps(sk, ct1) == K1
+
+
+def test_many_round_trips_level1():
+    P = PARAMS["pti-128"]
+    pk, sk = pti.keygen(P)
+    for _ in range(20):
+        ct, K = pti.encaps(pk)
+        assert pti.decaps(sk, ct) == K

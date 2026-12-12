@@ -45,10 +45,11 @@ class Params:
 
     def failure_probability(self) -> float:
         """Pr[the oil rows Z_o (d x r, uniform) are rank-deficient] (SPEC §5)."""
-        return 1 - math.prod(1 - float(self.q) ** (i - self.d) for i in range(self.r))
+        # log1p / expm1 keep precision when every term is tiny (1 - prod would round to 0)
+        return -math.expm1(sum(math.log1p(-float(self.q) ** (i - self.d)) for i in range(self.r)))
 
 
-def lqtz(name, q, n, C=4.0, r=None, lam=None):
+def lqtz(name, q, n, C=3.5, r=None, lam=None):
     """Parameters in the LQTZ regime: m = ceil(n / log2 n), d = ceil(n / C)."""
     m, d = math.ceil(n / math.log2(n)), math.ceil(n / C)
     return Params(name, q, n, m, d, r)
@@ -57,9 +58,9 @@ def lqtz(name, q, n, C=4.0, r=None, lam=None):
 PARAMS = {P.name: P for P in [
     Params("pti-toy", 31, 40, 8, 10, 4),            # insecure, for tests and attack demos
     Params("pti-failtest", 5, 24, 5, 6, 4),         # insecure, failures are common
-    lqtz("pti-128", 31, 576, r=118),               # m=63  d=144   Support-Minors 2^129.9
-    lqtz("pti-192", 31, 976, r=206),               # m=99  d=244   Support-Minors 2^194.5
-    lqtz("pti-256", 31, 1440, r=308),              # m=138 d=360   Support-Minors 2^256.2
+    lqtz("pti-128", 31, 496, C=3.5, r=116),        # m=56  d=142   best attack 2^129.9
+    lqtz("pti-192", 31, 872, C=3.5, r=212),        # m=90  d=250   best attack 2^197.7
+    lqtz("pti-256", 31, 1248, C=3.5, r=306),       # m=122 d=357   best attack 2^259.0
 ]}
 
 

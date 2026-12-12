@@ -35,32 +35,35 @@ The theorems use only Lean's three standard axioms and contain no `sorry`. CI ch
 
 **The code is tested.** `python/test_pti.py` runs round trips at all three security levels. It also checks that tampered ciphertexts, wrong keys and malformed inputs are rejected, and that the measured decryption failure rate matches the formula.
 
-**The attacks are real.** `analysis/attacks.py` runs the strongest attack (Support-Minors) on small instances. It recovers `s` at exactly the threshold the cost model predicts and fails one step below it. `analysis/sm_b2.py` checks that the alternating structure doesn't give the attacker extra equations compared with a generic instance.
+**The attacks are real.** `analysis/attacks.py` runs the strongest attack (Support-Minors) on small instances. It recovers `s` at exactly the threshold the cost model predicts and fails one step below it. `analysis/sm_b2.py` and `analysis/sm_b3.py` check that the alternating structure doesn't give the attacker extra equations compared with a generic instance.
 
 ## Parameters
 
-All three sets follow the regime of the original paper: `m = ⌈n / log₂ n⌉` public matrices, a secret subspace of dimension `d = ⌈n / 4⌉`, over the field with 31 elements.
+All three sets follow the regime of the original paper: `m = ⌈n / log₂ n⌉` public matrices and a secret subspace of dimension `d = ⌈n / 3.5⌉`, over the field with 31 elements.
 
-| Set | n | m | d | r | Public key | Ciphertext | Failure rate | Best attack found |
+| Set | n | m | d | r | Public key | Ciphertext | Failure rate | Best attack (classical / quantum) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pti-128 | 576 | 63 | 144 | 118 | 405 KB | 104 KB | 2^-134 | 2^129.9 |
-| pti-192 | 976 | 99 | 244 | 206 | 1.8 MB | 297 KB | 2^-193 | 2^194.5 |
-| pti-256 | 1440 | 138 | 360 | 308 | 5.6 MB | 648 KB | 2^-263 | 2^256.2 |
+| pti-128 | 496 | 56 | 142 | 116 | 350 KB | 77 KB | 2^-134 | 2^129.9 / 2^129.9 |
+| pti-192 | 872 | 90 | 250 | 212 | 1.75 MB | 237 KB | 2^-193 | 2^197.7 / 2^195.2 |
+| pti-256 | 1248 | 122 | 357 | 306 | 4.8 MB | 486 KB | 2^-258 | 2^259.0 / 2^256.6 |
 
-The secret key is always 32 bytes. Keys and ciphertexts are big, roughly the size of Classic McEliece public keys. The few-matrices regime is what makes ciphertexts easier to attack, so the dimensions have to grow to compensate.
+The secret key is always 32 bytes. Keys and ciphertexts are big, in the range of Classic McEliece public keys. The few-matrices regime is what makes ciphertexts easier to attack, so the dimensions have to grow to compensate.
 
-Every known attack I modeled, and what it costs at each level (log₂ of operations):
+Every known attack I modeled, and what it costs at each level (log₂ of operations, classical):
 
 | Attack | Goes after | pti-128 | pti-192 | pti-256 |
 | --- | --- | --- | --- | --- |
-| Support-Minors (Bardet et al. 2020) | the message | 129.9 | 194.5 | 256.2 |
-| Pfaffian modeling | the message | 238.3 | 397.5 | 575.7 |
-| kernel search | the message | 572.5 | 1010.7 | 1512.8 |
-| guessing `s` | the message | 324.1 | 503.7 | 697.9 |
-| wedge attack (Ran, Eurocrypt 2026) | the secret subspace | 508.2 | 727.6 | 945.7 |
-| building `V` vector by vector | the secret subspace | 8455 | 15309 | 23693 |
+| Support-Minors (Bardet et al. 2020) | the message | 129.9 | 197.7 | 259.0 |
+| Pfaffian modeling | the message | 222.4 | 383.6 | 537.9 |
+| kernel search | the message | 566.9 | 1040.0 | 1502.3 |
+| guessing `s` | the message | 289.0 | 458.9 | 618.3 |
+| wedge attack (Ran, Eurocrypt 2026) | the secret subspace | 436.5 | 641.3 | 819.5 |
+| direct algebraic key recovery | the secret subspace | 7991 | 15327 | 23175 |
+| building `V` vector by vector | the secret subspace | 6477 | 12236 | 18421 |
 
-The cost models lean toward the attacker wherever there was a choice to make. The numbers come from `analysis/costs.py` and are stored in `analysis/final_params.json`.
+The full analysis, including quantum costs and the experiments behind these numbers, is in [analysis/cryptanalysis.md](analysis/cryptanalysis.md). The cost models lean toward the attacker wherever there was a choice to make. The numbers are stored in `analysis/final_params.json`.
+
+The parameters changed once already. An earlier version used `d = ⌈n / 4⌉`, and the cryptanalysis showed that pti-128 fell to 2^127.5 against a quantum attacker. The current sets have equal or better security at every level, classical and quantum, with keys and ciphertexts 7 to 16% smaller.
 
 ## Security
 
@@ -91,6 +94,8 @@ python pti.py bench pti-128      # time one key generation, encapsulation and de
 
 cd ../analysis
 python attacks.py                # break small instances with Support-Minors and Pfaffians
+python sm_scaling.py             # run Support-Minors on growing instances against the cost model
+python cryptanalysis.py pti-128  # every attack, classical and quantum, for one level
 
 cd ../lean
 lake exe cache get && lake build # check the proofs (needs elan)
@@ -113,9 +118,12 @@ spec.md                    byte-level specification
 python/pti.py              reference implementation
 python/test_pti.py         tests
 lean/pti_proofs/           machine-checked proofs
+analysis/cryptanalysis.md  the full attack analysis
 analysis/costs.py          attack cost models
+analysis/cryptanalysis.py  extra attacks (direct key recovery, quantum costs) and the per-level report
 analysis/attacks.py        attacks on small instances
-analysis/sm_b2.py          alternating vs generic Support-Minors experiment
+analysis/sm_scaling.py     Support-Minors on growing instances vs the model
+analysis/sm_b2.py, sm_b3.py   alternating vs generic Support-Minors at degrees 2 and 3
 analysis/param_search.py   finds the smallest parameters for a security level
 kat/kat.txt                known-answer test vectors
 ```

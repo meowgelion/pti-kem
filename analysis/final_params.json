@@ -1,16 +1,17 @@
 {
  "pti-128": {
-  "n": 576,
-  "m": 63,
-  "d": 144,
-  "r": 118,
   "q": 31,
+  "n": 496,
+  "m": 56,
+  "d": 142,
+  "r": 116,
   "lam": 128,
-  "security": 129.9300707056888,
-  "fail_log2": -133.76330038044563,
-  "ct": 103500,
-  "pk": 405437,
   "ok": true,
+  "security": 129.9,
+  "security_quantum": 129.9,
+  "fail_log2": -133.8,
+  "ct": 76725,
+  "pk": 350417,
   "checks": {
    "r even, 0 < r < d": true,
    "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
@@ -19,55 +20,66 @@
    "m <= n - d (rank-defect)": true,
    "decaps system overdetermined": true
   },
-  "attacks": {
-   "support_minors": [
-    129.9,
-    {
-     "lv": 1,
-     "b": 5,
-     "nprime": 124
-    }
-   ],
-   "pfaffian": [
-    238.3,
-    {
-     "lv": 0
-    }
-   ],
-   "kernel": [
-    572.5,
-    {
-     "u": 9
-    }
-   ],
-   "enumerate_s": [
-    324.1,
-    {}
-   ],
-   "ti_recovery": [
-    8454.6,
-    {}
-   ],
-   "wedge": [
-    508.2,
-    {
-     "dprime": 56
-    }
-   ]
+  "classical": {
+   "support_minors": 129.9,
+   "pfaffian": 222.4,
+   "kernel": 566.9,
+   "enumerate_s": 289.0,
+   "wedge": 436.5,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 7991.1,
+   "ti_recovery": 6477.2
+  },
+  "quantum": {
+   "support_minors": 129.9,
+   "pfaffian": 222.4,
+   "kernel": 283.4,
+   "enumerate_s": 144.5,
+   "wedge": 436.5,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 7991.1,
+   "ti_recovery": 3238.6
+  },
+  "attack_params": {
+   "support_minors": {
+    "lv": 0,
+    "b": 6,
+    "nprime": 122
+   },
+   "pfaffian": {
+    "lv": 0
+   },
+   "kernel": {
+    "u": 8
+   },
+   "enumerate_s": {},
+   "wedge": {
+    "dprime": 49
+   },
+   "wedge_with_ciphertext": null,
+   "direct_key_recovery": {
+    "t": 31,
+    "guessed": 0,
+    "N": 10974,
+    "M": 26040,
+    "dreg": 745
+   },
+   "ti_recovery": {}
   }
  },
  "pti-192": {
-  "n": 976,
-  "m": 99,
-  "d": 244,
-  "r": 206,
   "q": 31,
+  "n": 872,
+  "m": 90,
+  "d": 250,
+  "r": 212,
   "lam": 192,
-  "security": 194.45359685821558,
-  "fail_log2": -193.21365610508812,
-  "ct": 297375,
-  "pk": 1834379,
   "ok": true,
+  "security": 197.7,
+  "security_quantum": 195.2,
+  "fail_log2": -193.2,
+  "ct": 237348,
+  "pk": 1750814,
   "checks": {
    "r even, 0 < r < d": true,
    "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
@@ -76,55 +88,66 @@
    "m <= n - d (rank-defect)": true,
    "decaps system overdetermined": true
   },
-  "attacks": {
-   "support_minors": [
-    194.5,
-    {
-     "lv": 0,
-     "b": 8,
-     "nprime": 215
-    }
-   ],
-   "pfaffian": [
-    397.5,
-    {
-     "lv": 0
-    }
-   ],
-   "kernel": [
-    1010.7,
-    {
-     "u": 9
-    }
-   ],
-   "enumerate_s": [
-    503.7,
-    {}
-   ],
-   "ti_recovery": [
-    15308.5,
-    {}
-   ],
-   "wedge": [
-    727.6,
-    {
-     "dprime": 75
-    }
-   ]
+  "classical": {
+   "support_minors": 197.7,
+   "pfaffian": 383.6,
+   "kernel": 1040.0,
+   "enumerate_s": 458.9,
+   "wedge": 641.3,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 15327.4,
+   "ti_recovery": 12236.4
+  },
+  "quantum": {
+   "support_minors": 195.2,
+   "pfaffian": 383.6,
+   "kernel": 520.0,
+   "enumerate_s": 229.4,
+   "wedge": 641.3,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 15327.4,
+   "ti_recovery": 6118.2
+  },
+  "attack_params": {
+   "support_minors": {
+    "lv": 1,
+    "b": 8,
+    "nprime": 221
+   },
+   "pfaffian": {
+    "lv": 0
+   },
+   "kernel": {
+    "u": 9
+   },
+   "enumerate_s": {},
+   "wedge": {
+    "dprime": 67
+   },
+   "wedge_with_ciphertext": null,
+   "direct_key_recovery": {
+    "t": 35,
+    "guessed": 0,
+    "N": 21770,
+    "M": 53550,
+    "dreg": 1411
+   },
+   "ti_recovery": {}
   }
  },
  "pti-256": {
-  "n": 1440,
-  "m": 138,
-  "d": 360,
-  "r": 308,
   "q": 31,
+  "n": 1248,
+  "m": 122,
+  "d": 357,
+  "r": 306,
   "lam": 256,
-  "security": 256.18413599465964,
-  "fail_log2": -262.5724044505044,
-  "ct": 647550,
-  "pk": 5573507,
   "ok": true,
+  "security": 259.0,
+  "security_quantum": 256.6,
+  "fail_log2": -257.6,
+  "ct": 486330,
+  "pk": 4845415,
   "checks": {
    "r even, 0 < r < d": true,
    "d < n/3 (intersection/KS-type attacks need d >= n/3)": true,
@@ -133,41 +156,51 @@
    "m <= n - d (rank-defect)": true,
    "decaps system overdetermined": true
   },
-  "attacks": {
-   "support_minors": [
-    256.2,
-    {
-     "lv": 0,
-     "b": 11,
-     "nprime": 319
-    }
-   ],
-   "pfaffian": [
-    575.7,
-    {
-     "lv": 0
-    }
-   ],
-   "kernel": [
-    1512.8,
-    {
-     "u": 10
-    }
-   ],
-   "enumerate_s": [
-    697.9,
-    {}
-   ],
-   "ti_recovery": [
-    23692.7,
-    {}
-   ],
-   "wedge": [
-    945.7,
-    {
-     "dprime": 93
-    }
-   ]
+  "classical": {
+   "support_minors": 259.0,
+   "pfaffian": 537.9,
+   "kernel": 1502.3,
+   "enumerate_s": 618.3,
+   "wedge": 819.5,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 23175.4,
+   "ti_recovery": 18420.8
+  },
+  "quantum": {
+   "support_minors": 256.6,
+   "pfaffian": 537.9,
+   "kernel": 751.1,
+   "enumerate_s": 309.1,
+   "wedge": 819.5,
+   "wedge_with_ciphertext": Infinity,
+   "direct_key_recovery": 23175.4,
+   "ti_recovery": 9210.4
+  },
+  "attack_params": {
+   "support_minors": {
+    "lv": 1,
+    "b": 10,
+    "nprime": 318
+   },
+   "pfaffian": {
+    "lv": 0
+   },
+   "kernel": {
+    "u": 10
+   },
+   "enumerate_s": {},
+   "wedge": {
+    "dprime": 82
+   },
+   "wedge_with_ciphertext": null,
+   "direct_key_recovery": {
+    "t": 36,
+    "guessed": 0,
+    "N": 32076,
+    "M": 76860,
+    "dreg": 2152
+   },
+   "ti_recovery": {}
   }
  }
 }
