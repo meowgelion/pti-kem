@@ -2,9 +2,9 @@
 
 [![ci](https://github.com/meowgelion/pti-kem/actions/workflows/ci.yml/badge.svg)](https://github.com/meowgelion/pti-kem/actions/workflows/ci.yml)
 
-pti-kem is a post-quantum key encapsulation mechanism (KEM) built on a math problem that, as far as we can tell, no encryption scheme has used before: finding a hidden totally isotropic subspace of a random alternating bilinear map.
+This is me testing a construction based on [The planted tensor problem over finite fields: algorithms and cryptography](https://arxiv.org/abs/2609.31256) by Liu, Qiao, Tang and Zhang (2026). Their paper introduces the planted totally isotropic subspace problem and leaves public-key encryption from it as an open question. pti-kem is a key encapsulation mechanism (KEM) built on that problem: the secret key is a hidden totally isotropic subspace of a random alternating bilinear map, with the public key drawn from the planted model in their paper.
 
-**This is research code.** The design is new and nobody outside this project has tried to break it yet. Please don't use it to protect real data. If you need post-quantum encryption today, use ML-KEM (FIPS 203).
+**This is research code.** Nobody outside this project has tried to break it yet, so please don't use it to protect real data. If you need post-quantum encryption today, use ML-KEM (FIPS 203).
 
 ## How it works
 
@@ -22,27 +22,6 @@ Someone without `V` has two options. They can try to find `V`, which is the plan
 
 The scheme uses the Fujisaki-Okamoto transform with implicit rejection, so a tampered ciphertext gets a random-looking key instead of an error.
 
-## Why it's new
-
-The planted totally isotropic subspace problem was introduced in September 2026 by [Liu, Qiao, Tang and Zhang](https://arxiv.org/abs/2609.31256). Their paper builds secret sharing from it and lists public-key encryption from it as an open problem. pti-kem is a construction for that open problem, with the public key taken exactly from their planted model.
-
-We checked every mainstream public-key encryption scheme, and none of them uses this kind of trapdoor:
-
-| Scheme | Where it's standardized | What its security rests on |
-| --- | --- | --- |
-| ML-KEM (Kyber) | NIST FIPS 203 | module lattices (MLWE) |
-| HQC | NIST, selected 2025 | quasi-cyclic code decoding |
-| Classic McEliece | ISO/IEC 18033-2 | Goppa code decoding |
-| FrodoKEM | ISO track | plain lattices (LWE) |
-| NTRU, NTRU+ | ISO track, Korea KpqC | NTRU lattices |
-| SMAUG-T | Korea KpqC | module lattices (MLWE/MLWR) |
-| RSA | deployed everywhere | factoring |
-| (EC)DH, ElGamal, ECIES | deployed everywhere | discrete logarithms |
-
-The secret in each of these is a short lattice vector, a hidden code structure, a factorization or a discrete log. None of them is a subspace on which a family of bilinear forms vanishes. On the research side, the only paper that cites the planted subspace paper so far is a quantum-advantage test, not an encryption scheme. We can't prove that nobody anywhere has written this down before, but we looked hard and didn't find it.
-
-The closest relatives are UOV and MAYO, which hide a similar subspace but use it for signatures, and earlier encryption from MinRank, which hides a different structure (Gabidulin codes or random-code duality).
-
 ## What has been checked
 
 **The math is machine-checked.** `lean/pti_proofs/scheme.lean` has 12 theorems proven in Lean 4 with Mathlib. Together they show:
@@ -56,7 +35,7 @@ The theorems use only Lean's three standard axioms and contain no `sorry`. CI ch
 
 **The code is tested.** `python/test_pti.py` runs round trips at all three security levels. It also checks that tampered ciphertexts, wrong keys and malformed inputs are rejected, and that the measured decryption failure rate matches the formula.
 
-**The attacks are real.** `analysis/attacks.py` runs the strongest attack (Support-Minors) on small instances. It recovers `s` at exactly the threshold our cost model predicts and fails one step below it. `analysis/sm_b2.py` checks that the alternating structure doesn't give the attacker extra equations compared with a generic instance.
+**The attacks are real.** `analysis/attacks.py` runs the strongest attack (Support-Minors) on small instances. It recovers `s` at exactly the threshold the cost model predicts and fails one step below it. `analysis/sm_b2.py` checks that the alternating structure doesn't give the attacker extra equations compared with a generic instance.
 
 ## Parameters
 
@@ -70,7 +49,7 @@ All three sets follow the regime of the original paper: `m = ⌈n / log₂ n⌉`
 
 The secret key is always 32 bytes. Keys and ciphertexts are big, roughly the size of Classic McEliece public keys. The few-matrices regime is what makes ciphertexts easier to attack, so the dimensions have to grow to compensate.
 
-Every attack we know of, and what it costs at each level (log₂ of operations):
+Every known attack I modeled, and what it costs at each level (log₂ of operations):
 
 | Attack | Goes after | pti-128 | pti-192 | pti-256 |
 | --- | --- | --- | --- | --- |
@@ -81,20 +60,20 @@ Every attack we know of, and what it costs at each level (log₂ of operations):
 | wedge attack (Ran, Eurocrypt 2026) | the secret subspace | 508.2 | 727.6 | 945.7 |
 | building `V` vector by vector | the secret subspace | 8455 | 15309 | 23693 |
 
-The cost models lean toward the attacker wherever we had to choose. The numbers come from `analysis/costs.py` and are stored in `analysis/final_params.json`.
+The cost models lean toward the attacker wherever there was a choice to make. The numbers come from `analysis/costs.py` and are stored in `analysis/final_params.json`.
 
 ## Security
 
 Correctness is proven. Security is not, and can't be yet. It rests on two assumptions:
 
-1. **Planted subspace (decision).** The public key looks like random alternating matrices. This is the decision conjecture from the original paper, with one small difference: our subspace is required to avoid a fixed coordinate subspace, which shifts the distribution by at most `1/(q-1)`.
+1. **Planted subspace (decision).** The public key looks like random alternating matrices. This is the decision conjecture from the original paper, with one small difference: the subspace here is required to avoid a fixed coordinate subspace, which shifts the distribution by at most `1/(q-1)`.
 2. **Alternating MinRank (decision).** A random combination of random alternating matrices plus low-rank alternating noise looks like a random alternating matrix.
 
 Under those two assumptions the scheme is IND-CPA secure, by a three-step hybrid argument in the random oracle model, and the Fujisaki-Okamoto transform lifts that to IND-CCA. Full statements and proofs are in the write-up.
 
 What's still open:
 
-- Alternating MinRank with few matrices hasn't been studied before. Our experiments only cover low attack degrees, while the best attack runs at degrees 5 to 11.
+- Alternating MinRank with few matrices hasn't been studied before. The experiments only cover low attack degrees, while the best attack runs at degrees 5 to 11.
 - The original paper's conjecture is asymptotic, so the concrete numbers are extrapolations from known attacks.
 - Refinements of the wedge attack (Merz and Ran, 2026) aren't modeled exactly, although key recovery has a margin of over 380 bits.
 - The implementation is pure Python. It isn't constant-time and hasn't been audited.
